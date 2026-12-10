@@ -6,15 +6,22 @@ and publishes all three.
 
 ## [Unreleased]
 
-### Launcher
-- A **Bluetooth** pill right after the network pill (`bluetooth_pill`, on by default and in both themes): its icon shows Bluetooth on or off, and OK drops a glass list of the connected devices with a type icon and **Connected** (with the battery where Android reports one), or says **No devices connected** or **Bluetooth is off**; **Pair or manage devices** opens the TV's Bluetooth settings, or its Settings where there is no such page (ADR-053).
-- Public Bluetooth APIs only: `BLUETOOTH` up to Android 11, `BLUETOOTH_CONNECT` from Android 12, asked once the first time the list is opened; refused, the list says so and the dialog never comes back. No scan, no location, still no `INTERNET`. Hidden on a TV without Bluetooth and with `top_menu`.
+## [0.1.3] - 2026-12-10
 
-- OK on the **network pill** opens a glass popup like the Bluetooth one: the connected network (Wi-Fi with 0 to 4 signal bars, **Connected · 5 GHz**, its name where Android shares it with the launcher and **Wi-Fi network** otherwise; **Ethernet · Connected**; **No internet** with an orange dot when the link is up without it), or **Not connected** / **Wi-Fi is off**, then **See other networks** (**Choose a network** when none is joined, **Turn on Wi-Fi** when it is off, **Network settings** on Ethernet), which opens the TV's Wi-Fi page. No IP or MAC address, no location prompt. Long-press still opens Wi-Fi settings directly, and with `vpn_app` set (without `vpn_pill`) OK still opens the VPN app (ADR-054).
+versionCode 1000103, same release key.
+
+### Launcher
+- **Bluetooth** pill next to the network pill: on/off icon; OK lists connected devices (name, type icon, "Connected", battery for remotes/keyboards on Android 12+) and **Pair or manage devices**. Hidden on TVs without Bluetooth (`bluetooth_pill`).
+- Bluetooth uses public APIs only: `BLUETOOTH` up to Android 11, `BLUETOOTH_CONNECT` from 12, asked once on first open; no scan or location permission.
+- **Network** pill now opens a popup: the connected network (Wi-Fi name when Android shares it, else "Wi-Fi network"; signal bars; band; "No internet"; or Ethernet) and **See other networks** / **Choose a network** / **Turn on Wi-Fi** / **Network settings**. Never shows IP or MAC addresses.
+- Both popups share one implementation (`StatusPopup`).
+
+### Fixed
+- Home no longer crashes when returning from a changed launcher setting.
 
 ### Build and CI
-- The Espresso job cannot hang: the launcher's and livescore's connected suites run one after the other (they share the emulator and the `com.itsluminous.livescore` package), the emulator's stock launcher stays disabled for the whole run instead of coming back between tests with a dialog over the screen, the runner fails any test after 3 minutes, Gradle runs under `timeout 40m` with `--continue`, and a push to `main` no longer cancels the previous commit's run (ADR-052).
-- Tests that need the internet carry `@RequiresNetwork` and run only with `-PincludeNetworkTests`.
+- The Espresso job can no longer hang: connected suites run in order, the emulator's stock launcher stays disabled for the run, a 180 s per-test and 40 min overall timeout; pushes to `main` are no longer cancelled by the next push.
+- Internet-dependent tests are opt-in (`-PincludeNetworkTests`).
 
 ## [0.1.2] - 2026-11-12
 
@@ -71,6 +78,7 @@ versionCode 1000100, one release key for all three (signer SHA-256
 - One Gradle project; `./gradlew ci` runs unit tests, lint, file-length and identifier gates; CI runs the Python suite on Ubuntu and Windows and Espresso on an Android TV emulator; `release.yml` signs on `v*` tags.
 - Earlier candidates `v1.0.0-rc1..rc3` and `v0.1.0-rc1..rc2` were published on the same day while the first release was being prepared; their pages remain.
 
-[Unreleased]: https://github.com/itsluminous/verysmarttv/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/itsluminous/verysmarttv/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/itsluminous/verysmarttv/releases/tag/v0.1.3
 [0.1.2]: https://github.com/itsluminous/verysmarttv/releases/tag/v0.1.2
 [0.1.0]: https://github.com/itsluminous/verysmarttv/releases/tag/v0.1.0
