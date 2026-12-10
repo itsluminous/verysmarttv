@@ -13,6 +13,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.itsluminous.verysmarttv.R;
+import com.itsluminous.verysmarttv.topbar.StatusPopup;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -41,8 +42,8 @@ public class BluetoothPopupTest {
     }
 
     private void fill(FakeBtSource s) {
-        BluetoothPopup.fill(LayoutInflater.from(ctx), list, BluetoothRows.of(BluetoothConnections.read(s)), () -> opened++,
-                l -> l.addView(new View(ctx)));
+        StatusPopup.fill(LayoutInflater.from(ctx), list, BluetoothPopup.rows(ctx, BluetoothRows.of(BluetoothConnections.read(s))),
+                () -> opened++, l -> l.addView(new View(ctx)));
     }
 
     /** Each child's text: a row's title and status, a note's text, a separator as "---". */

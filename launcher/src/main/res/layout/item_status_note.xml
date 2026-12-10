@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Bluetooth popup's one line when it lists no device (ADR-053): no devices, Bluetooth off, or access denied.
-     Not focusable; it wraps instead of cutting the reason off. The icon comes from BluetoothPopup.fill. -->
+<!-- A status popup's one line when it lists nothing (StatusPopup, ADR-053 and ADR-054): no devices, Bluetooth off, access denied.
+     Not focusable; it wraps instead of cutting the reason off. The icon comes from StatusPopup.fill. -->
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
