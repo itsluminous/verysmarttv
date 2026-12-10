@@ -61,6 +61,9 @@ public final class AndroidBtSource implements BtSource {
                 if (adapter != null) adapter.closeProfileProxy(profile, proxy);
                 return;
             }
+            // A proxy asked for by an earlier open can land after a reopen: give back the one it replaces.
+            BluetoothProfile old = proxies.get(profile);
+            if (old != null && old != proxy && adapter != null) adapter.closeProfileProxy(profile, old);
             proxies.put(profile, proxy);
             boolean waiting = ready != null;
             if (--pending <= 0) fireReady();

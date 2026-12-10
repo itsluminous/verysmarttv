@@ -106,9 +106,13 @@ public final class BluetoothPill {
         updateIcon();
     }
 
+    /**
+     * Also reached without a matching onResume: HomeActivity.onResume returns early before topBar.onResume when it
+     * recreates for a settings change or opens Live TV after boot, and the pause that follows lands here.
+     */
     public void onPause() {
+        if (resumed) host.activity().unregisterReceiver(receiver);
         resumed = false;
-        host.activity().unregisterReceiver(receiver);
         popup.dismiss();
         source.close();
     }

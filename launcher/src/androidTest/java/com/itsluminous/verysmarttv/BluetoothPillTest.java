@@ -8,11 +8,14 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import android.bluetooth.BluetoothManager;
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.lifecycle.Lifecycle;
+import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.uiautomator.By;
@@ -20,6 +23,8 @@ import androidx.test.uiautomator.UiDevice;
 import androidx.test.uiautomator.UiObject2;
 import androidx.test.uiautomator.Until;
 
+import com.itsluminous.verysmarttv.home.HomeActivity;
+import com.itsluminous.verysmarttv.settings.SettingsChoices;
 import com.itsluminous.verysmarttv.support.DummyTiles;
 import com.itsluminous.verysmarttv.support.HomeTestRule;
 import com.itsluminous.verysmarttv.support.Shell;
@@ -168,5 +173,21 @@ public class BluetoothPillTest {
         popupGone(R.string.bt_off);
         setBluetooth(true);
         home.waitFor("the pill's mark to follow Bluetooth on, from the state broadcast", a -> "ic_bluetooth".equals(a.findViewById(R.id.btnBluetooth).getTag()));
+    }
+
+    /**
+     * A Launcher settings change makes HomeActivity.onResume recreate before topBar.onResume, so the pause that follows
+     * reaches the pill with no receiver registered: it must not unregister one (it crashed Home, review of ADR-053).
+     */
+    @Test
+    public void aSettingsChangeRebuildsHome_withoutUnregisteringAReceiverItNeverRegistered() throws Exception {
+        DummyTiles.enable(6);
+        home.pushTheme(new TestTheme().columns(4));
+        ActivityScenario<HomeActivity> scenario = home.launchHome();
+        scenario.moveToState(Lifecycle.State.STARTED);
+        android.content.SharedPreferences choices = home.target().getSharedPreferences(SettingsChoices.SETTINGS_NAME, Context.MODE_PRIVATE);
+        choices.edit().putLong(SettingsChoices.SETTINGS_REVISION_KEY, choices.getLong(SettingsChoices.SETTINGS_REVISION_KEY, 0) + 1).commit();
+        scenario.moveToState(Lifecycle.State.RESUMED);
+        home.waitFor("Home rebuilt with the pill", a -> a.findViewById(R.id.btnBluetooth).getVisibility() == View.VISIBLE);
     }
 }
