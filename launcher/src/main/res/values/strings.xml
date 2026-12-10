@@ -44,6 +44,21 @@
     <string name="bt_manage">Pair or manage devices</string>
     <!-- A device row's status with its battery: "Connected · 80%". -->
     <string name="bt_connected_battery">Connected · %1$d%%</string>
+    <!-- The network pill's popup (ADR-054). A Wi-Fi row's name when Android does not give the launcher the network's
+         name (Android 10+ without location access). -->
+    <string name="net_wifi_unnamed">Wi-Fi network</string>
+    <string name="net_not_connected">Not connected</string>
+    <string name="net_wifi_off">Wi-Fi is off</string>
+    <string name="net_no_internet">No internet</string>
+    <string name="net_band_24">2.4 GHz</string>
+    <string name="net_band_5">5 GHz</string>
+    <string name="net_band_6">6 GHz</string>
+    <!-- The popup's last row: opens the TV's Wi-Fi page, where the networks in range are listed to pick from. -->
+    <string name="net_other">See other networks</string>
+    <!-- The same row while the TV is on Ethernet, where there is no other network to pick. -->
+    <string name="net_settings">Network settings</string>
+    <!-- Two parts of a popup row's status, e.g. "Connected · 5 GHz". -->
+    <string name="status_join">%1$s · %2$s</string>
     <string name="home_settings">Choose default home</string>
     <string name="home_settings_help">Select your original home to stop using VerySmartTV as Home, or VerySmartTV to switch back. The original launcher must be enabled and your TV must provide a home picker; use the restore script first if it was disabled.</string>
     <string name="launcher_settings">Launcher settings</string>

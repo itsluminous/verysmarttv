@@ -45,6 +45,8 @@ import com.itsluminous.verysmarttv.grid.FocusRules;
 import com.itsluminous.verysmarttv.grid.LaunchActions;
 import com.itsluminous.verysmarttv.home.HomeHost;
 import com.itsluminous.verysmarttv.inputs.CoocaaSources;
+import com.itsluminous.verysmarttv.network.NetworkPopup;
+import com.itsluminous.verysmarttv.network.NetworkRows;
 import com.itsluminous.verysmarttv.settings.SystemSettings;
 import com.itsluminous.verysmarttv.theme.Config;
 import com.itsluminous.verysmarttv.theme.Motion;
@@ -86,6 +88,8 @@ public final class TopBarController {
     private boolean showInputsPill = true;
 
     private TextView btnWifi;
+    /** OK on the network pill (ADR-054). Not private: the network callback reads it (lint's SyntheticAccessor). */
+    final NetworkPopup networkPopup;
 
     /** The network pill's icon as last set, so a refresh that changes nothing does not lay the top bar out again. */
     private int wifiIcon;
@@ -139,12 +143,12 @@ public final class TopBarController {
     private final ConnectivityManager.NetworkCallback networkCallback = new ConnectivityManager.NetworkCallback() {
         @Override
         public void onAvailable(@NonNull Network network) {
-            host.handler().post(TopBarController.this::updateWifiLabel);
+            host.handler().post(TopBarController.this::networkChanged);
         }
 
         @Override
         public void onLost(@NonNull Network network) {
-            host.handler().post(TopBarController.this::updateWifiLabel);
+            host.handler().post(TopBarController.this::networkChanged);
         }
 
         /** wifi_status_warnings follows validation; signal-strength updates also land here, so skip those. */
@@ -155,6 +159,8 @@ public final class TopBarController {
             boolean validated = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
             // open_on_start_network_wait: the boot's app opens on the first validated network.
             if (validated) host.startup().onNetworkValidated();
+            // The open network popup follows the signal too (ADR-054); it rebuilds only rows that changed.
+            host.handler().post(networkPopup::refresh);
             if (validated == lastValidated) return;
             lastValidated = validated;
             if (wifiNoInternetTint != null) host.handler().post(TopBarController.this::updateWifiLabel);
@@ -465,6 +471,12 @@ public final class TopBarController {
         root.invalidate();   // a resume that changes nothing on screen still draws once, so the refresh runs
     }
 
+    /** A network came or went: the pill's label, and the network popup while it is open (ADR-054). */
+    void networkChanged() {
+        updateWifiLabel();
+        networkPopup.refresh();
+    }
+
     /** Shows the Wi-Fi network name on the button when we can read it, otherwise the connection type. */
     @SuppressWarnings("deprecation")
     public void updateWifiLabel() {
@@ -498,11 +510,8 @@ public final class TopBarController {
             } else if (wifi) {
                 WifiManager wm = (WifiManager) host.activity().getApplicationContext().getSystemService(Context.WIFI_SERVICE);
                 WifiInfo info = wm != null ? wm.getConnectionInfo() : null;
-                String ssid = info != null ? info.getSSID() : null;
-                if (ssid != null) {
-                    ssid = ssid.replace("\"", "").trim();
-                    if (!ssid.isEmpty() && !ssid.contains("unknown") && !ssid.equals("0x")) text = ssid;
-                }
+                String ssid = NetworkRows.ssid(info != null ? info.getSSID() : null);
+                if (ssid != null) text = ssid;
             }
         } catch (Exception ignored) {
         }
@@ -623,6 +632,13 @@ public final class TopBarController {
         host.open(i != null ? i : SystemSettings.intent(host.activity(), Settings.ACTION_WIFI_SETTINGS));
     }
 
+    /** OK on the network pill: the VPN app where openNetworkPill opens it, else the network popup (ADR-054). */
+    private void onNetworkPill() {
+        Intent i = vpnPill ? null : vpnAppIntent();
+        if (i != null) host.open(i);
+        else networkPopup.show(btnWifi);
+    }
+
     /** vpn_app's launch intent, or null when none is set or it is not installed. */
     private Intent vpnAppIntent() {
         if (vpnApp.isEmpty()) return null;
@@ -711,6 +727,7 @@ public final class TopBarController {
     public TopBarController(@NonNull HomeHost host, @NonNull FrameLayout root) {
         this.host = host;
         this.root = root;
+        networkPopup = new NetworkPopup(host, root);
     }
 
     /** onCreate, before the grid: the greeting, the clock block and the date layouts. */
@@ -756,7 +773,7 @@ public final class TopBarController {
         btnInputs = host.findViewById(R.id.btnInputs);
         View btnSettings = host.findViewById(R.id.btnSettings);
         btnInputs.setOnClickListener(v -> host.inputs().showInputs());
-        btnWifi.setOnClickListener(v -> openNetworkPill());
+        btnWifi.setOnClickListener(v -> onNetworkPill());
         btnVpn.setOnClickListener(v -> openVpnPill());
         btnWifi.setOnLongClickListener(v -> {
             host.open(SystemSettings.intent(host.activity(), Settings.ACTION_WIFI_SETTINGS));

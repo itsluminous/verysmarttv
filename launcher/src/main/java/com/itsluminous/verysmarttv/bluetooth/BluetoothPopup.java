@@ -1,6 +1,7 @@
 package com.itsluminous.verysmarttv.bluetooth;
 
 import android.content.Context;
+import android.provider.Settings;
 import android.view.View;
 import android.widget.FrameLayout;
 
@@ -8,6 +9,7 @@ import androidx.annotation.NonNull;
 
 import com.itsluminous.verysmarttv.R;
 import com.itsluminous.verysmarttv.home.HomeHost;
+import com.itsluminous.verysmarttv.settings.SettingsIntentChooser;
 import com.itsluminous.verysmarttv.topbar.StatusPopup;
 
 import java.util.ArrayList;
@@ -28,7 +30,7 @@ public final class BluetoothPopup {
         this.host = host;
         this.source = source;
         popup = new StatusPopup(host, root, () -> rows(host.activity(), BluetoothRows.of(BluetoothConnections.read(source))),
-                () -> host.open(BluetoothSettingsIntent.intent(host.activity())), source::close);
+                () -> host.open(SettingsIntentChooser.intent(host.activity(), Settings.ACTION_BLUETOOTH_SETTINGS)), source::close);
     }
 
     /** Opens under {@code anchor} once the profile proxies are in; {@code stillWanted} is asked again then. */

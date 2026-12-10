@@ -451,6 +451,19 @@ Settings. The devices come from public APIs only (the GATT list, the A2DP, HEADS
 input devices named like a bonded device), read when the popup opens. Hidden without `FEATURE_BLUETOOTH` and under
 `top_menu`. The focus rules below need no change: the pill is one more round pill in bar order.
 
+### 9.2b Network popup (ADR-054)
+
+OK on the network pill drops the same glass panel (`network.NetworkPopup`; both popups are a `topbar.StatusPopup`, which
+owns the panel, the row views, the in-place refresh that keeps focus, and Back to the pill). One row for the default
+network, or one note: Wi-Fi with a 0 to 4 bar icon, its name where Android gives it to the launcher (Android 10+ needs
+location access and location on; nothing asks for it) else **Wi-Fi network**, and **Connected** with the band (**2.4 GHz**,
+**5 GHz**, **6 GHz**) and **No internet** (orange dot) when the link is not validated; **Ethernet · Connected**; **Not
+connected**; **Wi-Fi is off**. Then a separator and **See other networks**, or **Network settings** on Ethernet, which opens
+`ACTION_WIFI_SETTINGS`, then `ACTION_WIRELESS_SETTINGS`, then the TV's Settings; OK on the network row opens the same page.
+No IP or MAC address. The rows refresh from the top bar's existing default-network callback while the popup is open. The
+pill's label and icon on the bar are unchanged; long-press still opens Wi-Fi settings, and with `vpn_app` set (and no
+`vpn_pill`) OK still opens the VPN app.
+
 ### 9.3 Focus and navigation rules (`topbar.TopBarFocus`, pure)
 
 Inputs are the current focus, the key, and the bar model `(scorePillShown, pills in bar order)`.
@@ -815,7 +828,8 @@ decomposition lands), `:traktshelf` 40 %. No Mockito: inject interfaces and use 
 - new `FocusRulesTest`: every branch of today's `onTileVerticalKey` as a table: single row, dock row Up, mid-grid Up/Down, last row Down → library, horizontal edges with dock partially filled, `uniform_rows` 7 columns, RTL mirrored.
 - new `TopBarFocusTest`: the seven rules of 9.3, each with pill shown/hidden, carousel showing/not.
 - new `PillOrderTest`: which pills show for each combination of `show_inputs_pill`, `show_network_pill`, `bluetooth_pill`, `show_library_pill`, `vpn_pill`, `top_bar_apps`, `score_pill`.
-- new `BluetoothConnectionsTest`, `BtPermissionTest`, `BluetoothSettingsIntentTest`, `BluetoothRowsTest` (ADR-053): the union and dedupe of the fake sources, the type mapping, the off, denied and no-hardware states, the ask-once rule, the settings page, the popup's rows.
+- new `BluetoothConnectionsTest`, `BtPermissionTest`, `BluetoothRowsTest` (ADR-053): the union and dedupe of the fake sources, the type mapping, the off, denied and no-hardware states, the ask-once rule, the popup's rows.
+- new `NetworkRowsTest`, `SettingsIntentChooserTest` (ADR-054): the network popup's rows for Wi-Fi with and without its name, each signal level, the bands, no internet, Ethernet, not connected and Wi-Fi off; the settings page each popup opens, Bluetooth's and the network's chains.
 - new `ResourceSamplerTest`: fake `/proc/meminfo` and `StatFs` → percentages and free bytes; unreadable → row hidden.
 - new `ScoreLineTest`: pill text from a provider row for each `state`; 48-char truncation with ellipsis; `stale` dimming flag.
 - new `ConfigMigrationTest`: `widgets: ["memory","cpu","storage"]` → `true`; `[]` → `false`; dropped keys logged and ignored; `advanced_effects` choice dropped on load (carried rule).
@@ -827,6 +841,7 @@ decomposition lands), `:traktshelf` 40 %. No Mockito: inject interfaces and use 
 `:launcher` (Robolectric)
 - `ResourceBarsTest`: measures 150 dp × 2 rows; draws two tracks; text equals `Gb.free`.
 - `BluetoothPopupTest`: the popup's rows as views for none, two devices, off and denied, each ending in Pair or manage devices.
+- `StatusPopupTest` and `NetworkPopupTest` (ADR-054): the shared popup's item, note, separator and action views; the network popup's rows for each state, the dot's colour, and no address in any text.
 - `ScorePillTest`: GONE for `none`/null cursor/`SecurityException`; kicker colour per state; one line.
 - `SettingsPanelTest`: rows present/absent under `uniform_rows`, `shelf_every_row`; "Live scores" subtitle when the companion resolves to nothing; choice round-trip for every row of section 10.
 - `HomeActivityTest` (smoke): `onCreate` with the default and the frosted theme does not throw; controllers wired; `onTrimMemory` releases art.
@@ -870,6 +885,7 @@ tests that need the internet (`@RequiresNetwork`) run only with `-PincludeNetwor
 `:launcher`
 - `HomeFocusTest`: launch Home with a test theme (`score_pill: true`, `widgets: true`, pushed through the `.theme` provider in `@Before` using `UiAutomation.executeShellCommand`); Up from dock slot 0 → score pill focused; Up → Inputs focused; Up again → Inputs still; Down → dock slot 0; focus slot 3, Up → score pill, Down → slot 3; Back from Inputs → grid.
 - `BluetoothPillTest` (ADR-053): the Bluetooth pill right after the network pill, Left/Right through it, OK opens the popup, Back closes it on the pill, the last row opens a settings package, Bluetooth off shows the crossed-out mark and Bluetooth is off.
+- `NetworkPillTest` (ADR-054): OK on the network pill shows the row for the default network `dumpsys connectivity` reports (Ethernet on the AVD), no address on screen, Back returns to the pill, the last row opens a settings package.
 - `HomeFocusNoPillTest`: `score_pill: false` → Up from dock → Inputs; Left/Right along the bar; last-focused pill not restored by a second Up.
 - `CarouselFocusTest` (companion fake installed): Up from dock → carousel; Up → score pill; Up → Inputs; Down → score pill; Down → carousel; Back → grid.
 - `ShelfLayoutTest` (both stand-ins, ADR-046): with the carousel up and no stack, then the five-row fixture at `score_rows` 1, 3 and 5, the shelf's top and the widths of its title and synopsis boxes are the same to the pixel; every line has its own shade and no other view with a background reaches into the stack's column.

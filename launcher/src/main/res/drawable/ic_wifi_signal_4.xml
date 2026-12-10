@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn for VerySmartTV (ADR-054): the network popup's Wi-Fi row at 4 of 4 bars; the bars above it at 30 %. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:fillAlpha="1" android:pathData="M10.5,19a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0z" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeAlpha="1" android:strokeWidth="2.2" android:strokeLineCap="round" android:pathData="M8.46,15.46A5,5 0 0,1 15.54,15.46" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeAlpha="1" android:strokeWidth="2.2" android:strokeLineCap="round" android:pathData="M5.64,12.64A9,9 0 0,1 18.36,12.64" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeAlpha="1" android:strokeWidth="2.2" android:strokeLineCap="round" android:pathData="M2.81,9.81A13,13 0 0,1 21.19,9.81" />
+</vector>

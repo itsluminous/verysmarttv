@@ -37,18 +37,26 @@ public final class StatusPopup {
         @NonNull public final CharSequence title;
         /** An item's detail, shown after its dot; null on notes and the action row. */
         @Nullable public final CharSequence detail;
+        /** An item whose dot is orange instead of green: connected without internet. */
+        public final boolean warn;
+
         public Row(@NonNull Kind kind, int icon, @NonNull CharSequence title, @Nullable CharSequence detail) {
+            this(kind, icon, title, detail, false);
+        }
+
+        public Row(@NonNull Kind kind, int icon, @NonNull CharSequence title, @Nullable CharSequence detail, boolean warn) {
             this.kind = kind;
             this.icon = icon;
             this.title = title;
             this.detail = detail;
+            this.warn = warn;
         }
 
         @Override
         public boolean equals(Object o) {
             if (!(o instanceof Row)) return false;
             Row r = (Row) o;
-            return kind == r.kind && icon == r.icon && TextUtils.equals(title, r.title)
+            return kind == r.kind && icon == r.icon && warn == r.warn && TextUtils.equals(title, r.title)
                     && TextUtils.equals(detail, r.detail);
         }
 
@@ -176,6 +184,7 @@ public final class StatusPopup {
             View dot = row.findViewById(R.id.dot);
             if (r.detail != null) {
                 status.setText(r.detail);
+                if (r.warn) dot.setBackgroundResource(R.drawable.status_dot_warn);
             } else {
                 status.setVisibility(View.GONE);
                 dot.setVisibility(View.GONE);
