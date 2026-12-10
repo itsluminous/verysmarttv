@@ -16,7 +16,7 @@ import java.util.List;
  * (ADR-041): the stacked pill as one stop whose lines Up and Down walk, for one, three and five lines.
  */
 public class TopBarFocusTest {
-    private static final int INPUTS = 1, APP = 2, NETWORK = 3, VPN = 4, REORDER = 5, LIBRARY = 6, SETTINGS = 7;
+    private static final int INPUTS = 1, APP = 2, NETWORK = 3, VPN = 4, REORDER = 5, LIBRARY = 6, SETTINGS = 7, BLUETOOTH = 8;
     private static final int UP = KeyEvent.KEYCODE_DPAD_UP, DOWN = KeyEvent.KEYCODE_DPAD_DOWN;
     private static final int LEFT = KeyEvent.KEYCODE_DPAD_LEFT, RIGHT = KeyEvent.KEYCODE_DPAD_RIGHT;
     private static final int BACK = KeyEvent.KEYCODE_BACK;
@@ -295,5 +295,39 @@ public class TopBarFocusTest {
     public void otherKeysGoToTheFramework() {
         assertEquals("FRAMEWORK", on(KeyEvent.KEYCODE_DPAD_CENTER, NETWORK, PILL_HIDDEN, false));
         assertEquals("FRAMEWORK", onScore(KeyEvent.KEYCODE_DPAD_CENTER, PILL_SHOWN, false));
+    }
+
+    // ---- the Bluetooth pill (ADR-053): one more round pill, no rule of its own --------------------------------
+
+    /** The bar with the Bluetooth pill right after the network pill, as the layout and PillOrder put it. */
+    private static TopBarFocus.Bar withBluetooth(boolean inputs, boolean network, int scoreRows) {
+        List<TopBarFocus.Pill> pills = Arrays.asList(
+                new TopBarFocus.Pill(INPUTS, inputs), new TopBarFocus.Pill(APP, false), new TopBarFocus.Pill(NETWORK, network),
+                new TopBarFocus.Pill(BLUETOOTH, true), new TopBarFocus.Pill(VPN, false), new TopBarFocus.Pill(REORDER, false),
+                new TopBarFocus.Pill(LIBRARY, false), new TopBarFocus.Pill(SETTINGS, true));
+        return new TopBarFocus.Bar(pills, INPUTS, SETTINGS, scoreRows);
+    }
+
+    @Test
+    public void bluetooth_leftAndRightWalkThroughIt_inBothDirections() {
+        TopBarFocus.Bar bar = withBluetooth(true, true, 0);
+        for (boolean rtl : new boolean[]{false, true}) {
+            assertEquals("FRAMEWORK", on(LEFT, BLUETOOTH, bar, rtl));
+            assertEquals("FRAMEWORK", on(RIGHT, BLUETOOTH, bar, rtl));
+            assertEquals("STAY", on(UP, BLUETOOTH, bar, rtl));
+            assertEquals("GRID", on(DOWN, BLUETOOTH, bar, rtl));
+            assertEquals("GRID", on(BACK, BLUETOOTH, bar, rtl));
+        }
+        assertEquals("the ends are still Inputs and Settings", "STAY", on(LEFT, INPUTS, bar, false));
+        assertEquals("STAY", on(RIGHT, SETTINGS, bar, false));
+    }
+
+    @Test
+    public void bluetooth_upFromTheScoreStacksTopLineStillLandsOnInputs() {
+        assertEquals(pill(INPUTS), onScore(UP, 0, withBluetooth(true, true, 3), false));
+        assertEquals(pill(INPUTS), fromGrid(withBluetooth(true, true, 0), false, true));
+        assertEquals("without Inputs: the first shown pill, the network pill", pill(NETWORK), onScore(UP, 0, withBluetooth(false, true, 2), false));
+        assertEquals("with the network pill hidden too: Bluetooth", pill(BLUETOOTH), onScore(UP, 0, withBluetooth(false, false, 1), false));
+        assertEquals(BLUETOOTH, TopBarFocus.firstTopButton(withBluetooth(true, false, 0)));
     }
 }

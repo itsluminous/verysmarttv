@@ -136,6 +136,8 @@ public final class Config {
     public final boolean backOpensClock;
     /** The ambient glow takes a new app's colour in one frame instead of dipping and fading (config.xml / theme glow_snap). */
     public final boolean glowSnap;
+    /** The Bluetooth pill after the network pill, listing the connected devices (config.xml / theme bluetooth_pill, ADR-053). */
+    public final boolean bluetoothPill;
     /** App library as a round button in the top bar (config.xml library_button); needs app_library. */
     public final boolean libraryButton;
     /** The App library pill after the last Home row; false hides it while libraryButton is on (show_library_pill). */
@@ -324,7 +326,8 @@ public final class Config {
                    boolean keyFilter, boolean dockGlass, String glowStyle,
                    boolean handleViewInputs, boolean tileMenu, boolean dockEvenPadding, boolean dockBand, boolean cinematicDots, boolean cinematicWhiteFocus, boolean wifiStatusColor, int cinematicScrim, int cinematicArt,
                    boolean gamepadPassthrough, boolean consumeVolumeKeys, boolean powerOnHome, boolean homeLongPressHome, boolean wifiStatusWarnings, List<String> topBarApps, boolean showGreeting, boolean headerWhite, boolean clockWallpaper, int clockWallpaperDim, boolean clockGlow, String glassStyle, boolean singleRow, boolean dockBandAll, boolean dateBelowClock, boolean vpnPill, String locale, boolean powerOnHomeAlways, boolean inputsConnectedOnly, boolean inputsCecStateOnly,
-                   int openOnStartNetworkWait, boolean openOnStartOnWake, boolean iconOnlyVpn, String clockFormat, boolean backOpensClock, boolean glowSnap) {
+                   int openOnStartNetworkWait, boolean openOnStartOnWake, boolean iconOnlyVpn, String clockFormat, boolean backOpensClock, boolean glowSnap,
+                   boolean bluetoothPill) {
         this.handleViewInputs = handleViewInputs;
         this.tileMenu = tileMenu;
         this.inputKeycodes = inputKeycodes;
@@ -373,6 +376,7 @@ public final class Config {
         this.iconOnlyVpn = iconOnlyVpn;
         this.backOpensClock = backOpensClock;
         this.glowSnap = glowSnap;
+        this.bluetoothPill = bluetoothPill;
         this.libraryButton = libraryButton;
         this.showLibraryPill = showLibraryPill;
         this.wifiLabelWidth = wifiLabelWidth;
@@ -496,6 +500,7 @@ public final class Config {
         boolean iconOnlyVpn = res.getBoolean(R.bool.icon_only_vpn);
         boolean backOpensClock = res.getBoolean(R.bool.back_opens_clock);
         boolean glowSnap = res.getBoolean(R.bool.glow_snap);
+        boolean bluetoothPill = res.getBoolean(R.bool.bluetooth_pill);
         boolean libraryButton = res.getBoolean(R.bool.library_button);
         boolean showLibraryPill = res.getBoolean(R.bool.show_library_pill);
         int wifiLabelWidth = res.getInteger(R.integer.wifi_label_width);
@@ -617,6 +622,7 @@ public final class Config {
             iconOnlyVpn = ThemeKeys.bool(json, "icon_only_vpn", iconOnlyVpn);
             backOpensClock = ThemeKeys.bool(json, "back_opens_clock", backOpensClock);
             glowSnap = ThemeKeys.bool(json, "glow_snap", glowSnap);
+            bluetoothPill = ThemeKeys.bool(json, "bluetooth_pill", bluetoothPill);
             libraryButton = ThemeKeys.bool(json, "library_button", libraryButton);
             showLibraryPill = ThemeKeys.bool(json, "show_library_pill", showLibraryPill);
             wifiLabelWidth = ThemeKeys.integer(json, "wifi_label_width", wifiLabelWidth, 0, 300);
@@ -748,7 +754,8 @@ public final class Config {
                 consumeVolumeKeys, powerOnHome, homeLongPressHome, wifiStatusWarnings, topBarApps, showGreeting, headerWhite, clockWallpaper,
                 Math.max(0, Math.min(90, clockWallpaperDim)), clockGlow, glassStyle, singleRow && dockRow, dockBandAll,
                 dateBelowClock, vpnPill, locale, powerOnHomeAlways, inputsConnectedOnly, inputsCecStateOnly,
-                Math.max(0, Math.min(600, openOnStartNetworkWait)), openOnStartOnWake, iconOnlyVpn, clockFormat, backOpensClock, glowSnap);
+                Math.max(0, Math.min(600, openOnStartNetworkWait)), openOnStartOnWake, iconOnlyVpn, clockFormat, backOpensClock, glowSnap,
+                bluetoothPill);
     }
 
     /**

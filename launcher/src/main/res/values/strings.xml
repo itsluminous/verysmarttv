@@ -34,6 +34,16 @@
     <string name="dream_name">Clock</string>
     <string name="vpn">VPN</string>
     <string name="vpn_off">VPN off</string>
+    <!-- bluetooth_pill (ADR-053): the pill, and its popup's lines. -->
+    <string name="bluetooth">Bluetooth</string>
+    <string name="bt_none">No devices connected</string>
+    <string name="bt_off">Bluetooth is off</string>
+    <string name="bt_denied">Allow Bluetooth access to see connected devices</string>
+    <string name="bt_unnamed">Unnamed device</string>
+    <!-- The popup's last row: opens the TV's Bluetooth settings, or its Settings where there is no such page. -->
+    <string name="bt_manage">Pair or manage devices</string>
+    <!-- A device row's status with its battery: "Connected · 80%". -->
+    <string name="bt_connected_battery">Connected · %1$d%%</string>
     <string name="home_settings">Choose default home</string>
     <string name="home_settings_help">Select your original home to stop using VerySmartTV as Home, or VerySmartTV to switch back. The original launcher must be enabled and your TV must provide a home picker; use the restore script first if it was disabled.</string>
     <string name="launcher_settings">Launcher settings</string>

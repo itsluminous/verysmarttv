@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Bluetooth popup's one line when it lists no device (ADR-053): no devices, Bluetooth off, or access denied.
+     Not focusable; it wraps instead of cutting the reason off. The icon comes from BluetoothPopup.fill. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="42dp"
+    android:maxWidth="320dp"
+    android:gravity="center_vertical"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    android:drawablePadding="10dp"
+    android:drawableTint="@drawable/pill_text_dim"
+    android:textColor="@drawable/pill_text_dim"
+    android:textSize="14sp"
+    android:fontFamily="@string/font_body"
+    android:focusable="false" />

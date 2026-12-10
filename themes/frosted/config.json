@@ -35,6 +35,7 @@
   "icon_only_buttons": true,
   "icon_only_inputs": true,
   "pill_labels_on_focus": true,
+  "bluetooth_pill": true,
   "library_columns": 6,
   "launcher_settings_button": true,
   "tv_settings_first": true,

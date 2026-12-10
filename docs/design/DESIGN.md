@@ -438,6 +438,19 @@ row said `live` or `break` — that read is what tells the companion a screen is
 When the provider throws `SecurityException` (different signing key) the pill hides and one warning is
 logged; no retry loop.
 
+### 9.2a Bluetooth pill (ADR-053)
+
+A round pill right after the network pill (`PillOrder.Pill.BLUETOOTH`, theme key `bluetooth_pill`, on by default), in the
+Settings pill's style: labelled, or icon-only with its name on focus under `icon_only_buttons` and
+`pill_labels_on_focus`. Its icon is the Bluetooth mark, crossed out while the adapter is off, kept current on resume and
+by a receiver registered only while Home is resumed. OK drops the Inputs popup's glass panel (`bluetooth.BluetoothPopup`):
+one row per connected device (alias or name, a type icon, **Connected**, a battery percent where an input device reports
+one), or one note (**No devices connected**, **Bluetooth is off**, **Allow Bluetooth access to see connected devices**),
+then a separator and **Pair or manage devices**, which opens `ACTION_BLUETOOTH_SETTINGS` where it resolves, else the TV's
+Settings. The devices come from public APIs only (the GATT list, the A2DP, HEADSET, HEARING_AID and LE_AUDIO proxies, and
+input devices named like a bonded device), read when the popup opens. Hidden without `FEATURE_BLUETOOTH` and under
+`top_menu`. The focus rules below need no change: the pill is one more round pill in bar order.
+
 ### 9.3 Focus and navigation rules (`topbar.TopBarFocus`, pure)
 
 Inputs are the current focus, the key, and the bar model `(scorePillShown, pills in bar order)`.
@@ -801,7 +814,8 @@ decomposition lands), `:traktshelf` 40 %. No Mockito: inject interfaces and use 
 - carried: `VolumeKeysTest, TileFitTest, DockOpacityTest, MotionTest, RowGapNameTest, LibraryAppsTest, EdgeAlignTest, LaunchActionsTest, CardFeatureTest, InputNamesTest, HomeKeyServiceTest, OpenOnStartTest, GridNavigationTest, GlassStyleTest, MemInfoTest, CardsTest, RemoteKeysTest, DockCornersTest, OrderTest, LauncherLocaleTest, InputFoldTest, InputSourcesTest` (dropped with their features: `SkyTest, RaceWeekendTest, FestivalTest, LunarTest, GaugeTest, WidgetsTest, WallpaperRotationTest`).
 - new `FocusRulesTest`: every branch of today's `onTileVerticalKey` as a table: single row, dock row Up, mid-grid Up/Down, last row Down → library, horizontal edges with dock partially filled, `uniform_rows` 7 columns, RTL mirrored.
 - new `TopBarFocusTest`: the seven rules of 9.3, each with pill shown/hidden, carousel showing/not.
-- new `PillOrderTest`: which pills show for each combination of `show_inputs_pill`, `show_network_pill`, `show_library_pill`, `vpn_pill`, `top_bar_apps`, `score_pill`.
+- new `PillOrderTest`: which pills show for each combination of `show_inputs_pill`, `show_network_pill`, `bluetooth_pill`, `show_library_pill`, `vpn_pill`, `top_bar_apps`, `score_pill`.
+- new `BluetoothConnectionsTest`, `BtPermissionTest`, `BluetoothSettingsIntentTest`, `BluetoothRowsTest` (ADR-053): the union and dedupe of the fake sources, the type mapping, the off, denied and no-hardware states, the ask-once rule, the settings page, the popup's rows.
 - new `ResourceSamplerTest`: fake `/proc/meminfo` and `StatFs` → percentages and free bytes; unreadable → row hidden.
 - new `ScoreLineTest`: pill text from a provider row for each `state`; 48-char truncation with ellipsis; `stale` dimming flag.
 - new `ConfigMigrationTest`: `widgets: ["memory","cpu","storage"]` → `true`; `[]` → `false`; dropped keys logged and ignored; `advanced_effects` choice dropped on load (carried rule).
@@ -812,6 +826,7 @@ decomposition lands), `:traktshelf` 40 %. No Mockito: inject interfaces and use 
 
 `:launcher` (Robolectric)
 - `ResourceBarsTest`: measures 150 dp × 2 rows; draws two tracks; text equals `Gb.free`.
+- `BluetoothPopupTest`: the popup's rows as views for none, two devices, off and denied, each ending in Pair or manage devices.
 - `ScorePillTest`: GONE for `none`/null cursor/`SecurityException`; kicker colour per state; one line.
 - `SettingsPanelTest`: rows present/absent under `uniform_rows`, `shelf_every_row`; "Live scores" subtitle when the companion resolves to nothing; choice round-trip for every row of section 10.
 - `HomeActivityTest` (smoke): `onCreate` with the default and the frosted theme does not throw; controllers wired; `onTrimMemory` releases art.
@@ -854,6 +869,7 @@ tests that need the internet (`@RequiresNetwork`) run only with `-PincludeNetwor
 
 `:launcher`
 - `HomeFocusTest`: launch Home with a test theme (`score_pill: true`, `widgets: true`, pushed through the `.theme` provider in `@Before` using `UiAutomation.executeShellCommand`); Up from dock slot 0 → score pill focused; Up → Inputs focused; Up again → Inputs still; Down → dock slot 0; focus slot 3, Up → score pill, Down → slot 3; Back from Inputs → grid.
+- `BluetoothPillTest` (ADR-053): the Bluetooth pill right after the network pill, Left/Right through it, OK opens the popup, Back closes it on the pill, the last row opens a settings package, Bluetooth off shows the crossed-out mark and Bluetooth is off.
 - `HomeFocusNoPillTest`: `score_pill: false` → Up from dock → Inputs; Left/Right along the bar; last-focused pill not restored by a second Up.
 - `CarouselFocusTest` (companion fake installed): Up from dock → carousel; Up → score pill; Up → Inputs; Down → score pill; Down → carousel; Back → grid.
 - `ShelfLayoutTest` (both stand-ins, ADR-046): with the carousel up and no stack, then the five-row fixture at `score_rows` 1, 3 and 5, the shelf's top and the widths of its title and synopsis boxes are the same to the pixel; every line has its own shade and no other view with a background reaches into the stack's column.

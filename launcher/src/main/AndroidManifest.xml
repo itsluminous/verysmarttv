@@ -5,6 +5,7 @@
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.hardware.wifi" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -29,6 +30,11 @@
          ADR-032). Both protectionLevel signature; DESIGN.md §12.3. -->
     <uses-permission android:name="com.itsluminous.livescore.permission.READ_SCORES" />
     <uses-permission android:name="com.itsluminous.livescore.permission.WRITE_SCORES" />
+    <!-- bluetooth_pill (ADR-053): the Bluetooth pill's list of connected devices. BLUETOOTH (normal, granted at install)
+         covers API 26 to 30; from 31 BLUETOOTH_CONNECT is asked for once, the first time the popup opens. Nothing scans
+         or pairs, so no BLUETOOTH_ADMIN, BLUETOOTH_SCAN or location for it. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
     <!-- Android 11+ package visibility: lets the launcher list the TV apps it shows as tiles, and the
          apps that declare a module card (docs/modules.md). -->
@@ -39,6 +45,9 @@
         </intent>
         <intent>
             <action android:name="android.settings.WIFI_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.BLUETOOTH_SETTINGS" />
         </intent>
         <intent>
             <action android:name="android.settings.DISPLAY_SETTINGS" />

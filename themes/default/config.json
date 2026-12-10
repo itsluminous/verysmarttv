@@ -42,6 +42,7 @@
   "launcher_settings_button": false,
   "reorder_button": false,
   "show_network_pill": true,
+  "bluetooth_pill": true,
   "show_inputs_pill": true,
   "icon_only_buttons": false,
   "icon_only_inputs": false,

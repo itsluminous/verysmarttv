@@ -6,6 +6,10 @@ and publishes all three.
 
 ## [Unreleased]
 
+### Launcher
+- A **Bluetooth** pill right after the network pill (`bluetooth_pill`, on by default and in both themes): its icon shows Bluetooth on or off, and OK drops a glass list of the connected devices with a type icon and **Connected** (with the battery where Android reports one), or says **No devices connected** or **Bluetooth is off**; **Pair or manage devices** opens the TV's Bluetooth settings, or its Settings where there is no such page (ADR-053).
+- Public Bluetooth APIs only: `BLUETOOTH` up to Android 11, `BLUETOOTH_CONNECT` from Android 12, asked once the first time the list is opened; refused, the list says so and the dialog never comes back. No scan, no location, still no `INTERNET`. Hidden on a TV without Bluetooth and with `top_menu`.
+
 ### Build and CI
 - The Espresso job cannot hang: the launcher's and livescore's connected suites run one after the other (they share the emulator and the `com.itsluminous.livescore` package), the emulator's stock launcher stays disabled for the whole run instead of coming back between tests with a dialog over the screen, the runner fails any test after 3 minutes, Gradle runs under `timeout 40m` with `--continue`, and a push to `main` no longer cancels the previous commit's run (ADR-052).
 - Tests that need the internet carry `@RequiresNetwork` and run only with `-PincludeNetworkTests`.

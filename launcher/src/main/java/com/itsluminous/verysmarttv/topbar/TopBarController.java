@@ -39,6 +39,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.itsluminous.verysmarttv.R;
+import com.itsluminous.verysmarttv.bluetooth.BluetoothPill;
 import com.itsluminous.verysmarttv.clock.ClockRefresh;
 import com.itsluminous.verysmarttv.grid.FocusRules;
 import com.itsluminous.verysmarttv.grid.LaunchActions;
@@ -57,8 +58,8 @@ import java.util.Map;
 
 /**
  * The header and the pills (DESIGN.md §8, moved from the activity verbatim): the greeting, the clock and date and
- * their layouts, the Inputs, network, VPN, reorder, library and Settings pills with their keys and labels, the
- * top_bar_apps buttons, and the callbacks that keep the network and Inputs pills current. The grid asks it for the
+ * their layouts, the Inputs, network, Bluetooth (ADR-053), VPN, reorder, library and Settings pills with their keys
+ * and labels, the top_bar_apps buttons, and the callbacks that keep the network and Inputs pills current. The grid asks it for the
  * bar's first button; the carousel for the pills' dark base over its art.
  */
 public final class TopBarController {
@@ -101,6 +102,12 @@ public final class TopBarController {
     private boolean vpnPill;
 
     private TextView btnVpn;
+
+    private TextView btnBluetooth;
+
+    /** bluetooth_pill on a TV with Bluetooth (ADR-053); null otherwise. */
+    @Nullable
+    private BluetoothPill bluetooth;
 
     /** The VpnBadge pill state btnVpn shows, so a refresh that changes nothing does not restyle it. */
     private int vpnPillState = VpnBadge.PILL_HIDDEN;
@@ -771,6 +778,12 @@ public final class TopBarController {
         List<PillOrder.Entry> bar = PillOrder.of(PillOrder.Keys.of(cfg));
         btnReorder.setVisibility(PillOrder.shown(bar, PillOrder.Pill.REORDER) ? View.VISIBLE : View.GONE);
         if (!PillOrder.shown(bar, PillOrder.Pill.NETWORK)) btnWifi.setVisibility(View.GONE);
+        // bluetooth_pill (ADR-053): right after the network pill, and only on a TV that has Bluetooth.
+        btnBluetooth = host.findViewById(R.id.btnBluetooth);
+        BluetoothPill bt = PillOrder.shown(bar, PillOrder.Pill.BLUETOOTH) ? new BluetoothPill(host, root, btnBluetooth) : null;
+        bluetooth = bt != null && bt.available() ? bt : null;
+        btnBluetooth.setVisibility(bluetooth != null ? View.VISIBLE : View.GONE);
+        if (bluetooth != null) btnBluetooth.setOnClickListener(v -> bt.onClick());
         showInputsPill = PillOrder.shown(bar, PillOrder.Pill.INPUTS);
         showInputsMenuRow = cfg.showInputsPill;
         btnLibraryTop = host.findViewById(R.id.btnLibraryTop);
@@ -811,6 +824,7 @@ public final class TopBarController {
         if (iconOnlyButtons) {
             if (cfg.wifiLabelWidth > 0) btnWifi.setMaxWidth(Math.round(cfg.wifiLabelWidth * host.density()));
             else makeIconOnly(btnWifi);
+            makeIconOnly(btnBluetooth);
             makeIconOnly((TextView) btnSettings);
         }
         if (cfg.iconOnlyInputs) makeIconOnly((TextView) btnInputs);
@@ -844,13 +858,15 @@ public final class TopBarController {
         };
         btnInputs.setOnKeyListener(pillKeys);
         btnWifi.setOnKeyListener(pillKeys);
+        btnBluetooth.setOnKeyListener(pillKeys);
         btnVpn.setOnKeyListener(pillKeys);
         btnSettings.setOnKeyListener(pillKeys);
         btnReorder.setOnKeyListener(pillKeys);
         btnLibraryTop.setOnKeyListener(pillKeys);
         for (View button : topAppButtons) button.setOnKeyListener(pillKeys);
         if (host.state().advancedEffects) {
-            List<View> pills = new ArrayList<>(Arrays.asList(btnInputs, btnWifi, btnVpn, btnReorder, btnLibraryTop, btnSettings));
+            List<View> pills = new ArrayList<>(Arrays.asList(btnInputs, btnWifi, btnBluetooth, btnVpn, btnReorder, btnLibraryTop,
+                    btnSettings));
             pills.addAll(topAppButtons);
             for (View button : pills) {
                 button.setOnFocusChangeListener((view, focused) -> view.animate()
@@ -866,6 +882,7 @@ public final class TopBarController {
             if (cfg.iconOnlyInputs) labelOnFocus((TextView) btnInputs);
             if (iconOnlyButtons) {
                 if (cfg.wifiLabelWidth <= 0) labelOnFocus(btnWifi);
+                labelOnFocus(btnBluetooth);
                 labelOnFocus((TextView) btnSettings);
             }
             labelOnFocus((TextView) btnLibraryTop);
@@ -935,12 +952,19 @@ public final class TopBarController {
         host.handler().postDelayed(minuteTick, MINUTE_MS);
         if (sampler != null) sampler.start();
         if (scorePill != null) scorePill.onResume();
+        if (bluetooth != null) bluetooth.onResume();
     }
 
     public void onPause() {
         host.handler().removeCallbacks(minuteTick);
         if (sampler != null) sampler.stop();
         if (scorePill != null) scorePill.onPause();
+        if (bluetooth != null) bluetooth.onPause();
+    }
+
+    /** HomeActivity.onRequestPermissionsResult: the TV's dialog for the Bluetooth pill closed (ADR-053). */
+    public void onPermissionResult(int requestCode) {
+        if (requestCode == BluetoothPill.PERMISSION_REQUEST && bluetooth != null) bluetooth.onPermissionResult();
     }
 
     /** show_inputs_pill as configured: top_menu clears the pill, so the gear menu's Inputs row reads this. */

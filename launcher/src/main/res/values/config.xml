@@ -341,6 +341,10 @@
     <!-- The Wi-Fi/Ethernet pill in the top bar. false hides it (on Android 14 with Location off it can
          only say "Wi-Fi", not the network name). Can also be set with "show_network_pill" in a theme. -->
     <bool name="show_network_pill">true</bool>
+    <!-- The Bluetooth pill right after the network pill (ADR-053): OK lists the connected Bluetooth devices and offers the
+         TV's page for pairing and managing them. Not shown on a TV without Bluetooth, nor with top_menu. Can also be
+         set with "bluetooth_pill" in a theme. -->
+    <bool name="bluetooth_pill">true</bool>
     <!-- Apps shown as round buttons with their own logo in the top bar, left of the network pill, in this order.
          They leave the grid. Missing apps are skipped. Can also be set with "top_bar_apps" in a theme. -->
     <string-array name="top_bar_apps" translatable="false">

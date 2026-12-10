@@ -282,6 +282,13 @@ public class HomeActivity extends Activity implements AppAdapter.TileListener, H
         topBar.unregisterCallbacks();
     }
 
+    /** The TV's permission dialog the Bluetooth pill opened (ADR-053); the popup opens either way. */
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        topBar.onPermissionResult(requestCode);
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         return keys.dispatch(event);
