@@ -94,7 +94,7 @@ public class NetworkPillTest {
             find(By.res(HomeTestRule.PKG, "status").textStartsWith(home.target().getString(R.string.connected)), "the Wi-Fi row is connected");
             action = R.string.net_other;
         } else {
-            action = R.string.net_other;
+            action = R.string.net_choose;   // Wi-Fi on, nothing joined (the AVD's Wi-Fi is on)
         }
         rowTitled(action);
         for (UiObject2 o : device.findObjects(By.pkg(HomeTestRule.PKG))) {

@@ -55,6 +55,10 @@
     <string name="net_band_6">6 GHz</string>
     <!-- The popup's last row: opens the TV's Wi-Fi page, where the networks in range are listed to pick from. -->
     <string name="net_other">See other networks</string>
+    <!-- The same row with Wi-Fi on and no network joined: there is no current one for "other" to refer to. -->
+    <string name="net_choose">Choose a network</string>
+    <!-- The same row with Wi-Fi off: the page it opens has the Wi-Fi switch. -->
+    <string name="net_turn_on">Turn on Wi-Fi</string>
     <!-- The same row while the TV is on Ethernet, where there is no other network to pick. -->
     <string name="net_settings">Network settings</string>
     <!-- Two parts of a popup row's status, e.g. "Connected · 5 GHz". -->

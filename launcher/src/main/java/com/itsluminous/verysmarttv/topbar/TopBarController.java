@@ -624,8 +624,8 @@ public final class TopBarController {
     }
 
     /**
-     * The network pill opens the VPN app when one is configured and installed, otherwise Wi-Fi settings. With
-     * vpn_pill the VPN app has its own pill, so this one always opens Wi-Fi settings.
+     * The top_menu's Network row: the VPN app when one is configured and installed, otherwise Wi-Fi settings. With
+     * vpn_pill the VPN app has its own pill, so this always opens Wi-Fi settings. OK on the pill is onNetworkPill.
      */
     public void openNetworkPill() {
         Intent i = vpnPill ? null : vpnAppIntent();

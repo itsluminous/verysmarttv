@@ -88,10 +88,10 @@ public class NetworkRowsTest {
         List<Row> none = NetworkRows.from(new Snapshot(Link.NONE, true, false, null, -1, 0));
         assertEquals(Kind.NOTE, none.get(0).kind);
         assertEquals(R.string.net_not_connected, none.get(0).title);
-        actionIs(none, R.string.net_other);
+        actionIs(none, R.string.net_choose);
         List<Row> off = NetworkRows.from(new Snapshot(Link.NONE, false, false, null, -1, 0));
         assertEquals(R.string.net_wifi_off, off.get(0).title);
-        actionIs(off, R.string.net_other);
+        actionIs(off, R.string.net_turn_on);
     }
 
     @Test

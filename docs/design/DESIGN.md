@@ -458,7 +458,8 @@ owns the panel, the row views, the in-place refresh that keeps focus, and Back t
 network, or one note: Wi-Fi with a 0 to 4 bar icon, its name where Android gives it to the launcher (Android 10+ needs
 location access and location on; nothing asks for it) else **Wi-Fi network**, and **Connected** with the band (**2.4 GHz**,
 **5 GHz**, **6 GHz**) and **No internet** (orange dot) when the link is not validated; **Ethernet · Connected**; **Not
-connected**; **Wi-Fi is off**. Then a separator and **See other networks**, or **Network settings** on Ethernet, which opens
+connected**; **Wi-Fi is off**. Then a separator and **See other networks** (**Choose a network** with none joined, **Turn on Wi-Fi** with it off,
+**Network settings** on Ethernet), which opens
 `ACTION_WIFI_SETTINGS`, then `ACTION_WIRELESS_SETTINGS`, then the TV's Settings; OK on the network row opens the same page.
 No IP or MAC address. The rows refresh from the top bar's existing default-network callback while the popup is open. The
 pill's label and icon on the bar are unchanged; long-press still opens Wi-Fi settings, and with `vpn_app` set (and no

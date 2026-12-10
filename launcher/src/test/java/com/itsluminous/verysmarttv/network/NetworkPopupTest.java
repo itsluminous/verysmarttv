@@ -94,9 +94,9 @@ public class NetworkPopupTest {
 
     @Test
     public void notConnected_andWifiOff() {
-        assertEquals("[note:Not connected, ---, See other networks]", fill(new Snapshot(Link.NONE, true, false, null, -1, 0)).toString());
+        assertEquals("[note:Not connected, ---, Choose a network]", fill(new Snapshot(Link.NONE, true, false, null, -1, 0)).toString());
         assertFalse("the note is no focus stop", list.getChildAt(0).isFocusable());
         list.removeAllViews();
-        assertEquals("[note:Wi-Fi is off, ---, See other networks]", fill(new Snapshot(Link.NONE, false, false, null, -1, 0)).toString());
+        assertEquals("[note:Wi-Fi is off, ---, Turn on Wi-Fi]", fill(new Snapshot(Link.NONE, false, false, null, -1, 0)).toString());
     }
 }

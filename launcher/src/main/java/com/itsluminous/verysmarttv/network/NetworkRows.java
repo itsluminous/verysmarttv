@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * The network popup's rows for a {@link Snapshot} (ADR-054): the connected network (Wi-Fi with its name, signal and
  * band, or Ethernet), or a note (not connected, Wi-Fi off), then the row that opens the TV's network page: "See other
- * networks", or "Network settings" on Ethernet. Never an IP or MAC address. Pure; texts are string resources, the
+ * networks", "Choose a network" or "Turn on Wi-Fi", or "Network settings" on Ethernet. Never an IP or MAC address. Pure; texts are string resources, the
  * network's own name aside.
  */
 public final class NetworkRows {
@@ -92,10 +92,20 @@ public final class NetworkRows {
                         "", Collections.emptyList(), false));
                 break;
         }
-        // On Ethernet there is no other network to pick, so the row names the page instead.
-        int action = s.link == Link.ETHERNET ? R.string.net_settings : R.string.net_other;
-        rows.add(new Row(Kind.ACTION, R.drawable.ic_settings, action, "", Collections.emptyList(), false));
+        rows.add(new Row(Kind.ACTION, R.drawable.ic_settings, action(s), "", Collections.emptyList(), false));
         return Collections.unmodifiableList(rows);
+    }
+
+    /**
+     * The last row says what the user goes to the page for: another network while on Wi-Fi, a network while none is
+     * joined, the Wi-Fi switch while it is off; on Ethernet there is no other network to pick, so it names the page.
+     */
+    private static int action(@NonNull Snapshot s) {
+        switch (s.link) {
+            case ETHERNET: return R.string.net_settings;
+            case WIFI: return R.string.net_other;
+            default: return s.wifiOn ? R.string.net_choose : R.string.net_turn_on;
+        }
     }
 
     /**
